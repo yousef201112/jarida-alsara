@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>جريدة الحارة — أخبار وألعاب جماعية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ترويسة الجريدة -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <span id="issue-num">العدد رقم 101</span>
+        <span id="issue-date">اليوم</span>
+        <span>طبعة تفاعلية مجانية — للكل</span>
+      </div>
+      <h1 class="masthead-title">جريدة الحارة اليومية</h1>
+      <p class="masthead-sub">أخبار الشلة المتجددة كل يوم • وركن الألعاب الجماعية (10 ألعاب)</p>
+    </header>
+
+    <!-- شريط الأخبار العاجلة -->
+    <div class="ticker-bar" aria-live="polite">
+      <span class="ticker-badge">عاجل</span>
+      <div class="ticker-text" id="ticker-text">مرحباً بكم في جريدة الحارة...</div>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav class="main-nav" aria-label="الأقسام الرئيسية">
+      <button type="button" class="nav-tab active" data-tab="view-paper">الصفحة الأولى (الجرنال)</button>
+      <button type="button" class="nav-tab" data-tab="view-games">ركن الألعاب (10 ألعاب)</button>
+      <button type="button" class="nav-tab accent-tab" data-tab="view-editor">+ اكتب خبراً للجرنال</button>
+    </nav>
+
+    <!-- 1) قسم الجرنال اليومي -->
+    <section id="view-paper" class="view-panel active">
+      <div class="paper-toolbar">
+        <div class="filter-pills">
+          <button type="button" class="pill-btn active" data-paper-mode="today">طبعة اليوم</button>
+          <button type="button" class="pill-btn" data-paper-mode="archive">أرشيف الأيام السابقة</button>
+        </div>
+        <div>
+          <select id="paper-cat-filter" class="select" aria-label="تصفية حسب التصنيف">
+            <option value="الكل">كل التصنيفات</option>
+            <option value="عاجل">عاجل</option>
+            <option value="طرائف">طرائف</option>
+            <option value="تحدي ألعاب">تحدي ألعاب</option>
+            <option value="حكاية اليوم">حكاية اليوم</option>
+            <option value="رياضة">رياضة</option>
+            <option value="فن">فن</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="newspaper-grid" class="newspaper-grid"></div>
+    </section>
+
+    <!-- 2) قسم كتابة الأخبار المرتب -->
+    <section id="view-editor" class="view-panel">
+      <div class="editor-layout">
+        <div class="panel-box">
+          <h2 class="panel-title">تحرير خبر جديد</h2>
+          <div class="field">
+            <label for="ed-title">عنوان الخبر (المانشيت) *</label>
+            <input id="ed-title" class="input" type="text" maxlength="110" placeholder="مثال: سقوط مفاجئ لبطل الرسم أمام كلمة بطيخة" />
+          </div>
+          <div class="field">
+            <label for="ed-cat">التصنيف</label>
+            <select id="ed-cat" class="select">
+              <option value="عاجل">عاجل</option>
+              <option value="طرائف">طرائف</option>
+              <option value="تحدي ألعاب">تحدي ألعاب</option>
+              <option value="حكاية اليوم">حكاية اليوم</option>
+              <option value="رياضة">رياضة</option>
+              <option value="فن">فن</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ed-author">اسم الصحفي (الكاتب)</label>
+            <input id="ed-author" class="input" type="text" maxlength="40" placeholder="اسمك أو لقبك الصحفي" />
+          </div>
+          <div class="field">
+            <label for="ed-body">نص الخبر *</label>
+            <textarea id="ed-body" class="textarea" rows="4" maxlength="900" placeholder="احكي التفاصيل بأسلوب صحفي مشوّق..."></textarea>
+          </div>
+          <div class="field">
+            <label for="ed-quote">اقتباس بارز (اختياري)</label>
+            <input id="ed-quote" class="input" type="text" maxlength="140" placeholder="جملة مميزة تتحط في برواز داخل المقال" />
+          </div>
+          <div class="field">
+            <label for="ed-image">إرفاق صورة (تتضغط تلقائياً) أو ارسم كاريكاتير:</label>
+            <input id="ed-image" class="input" type="file" accept="image/*" />
+            <div class="sketch-mini-wrap">
+              <canvas id="ed-sketch" class="sketch-mini-canvas"></canvas>
+              <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;">
+                <span class="hint">ارسم كاريكاتير سريع هنا لو حابب</span>
+                <button type="button" id="ed-sketch-clear" class="btn btn-sm">مسح الرسمة / الصورة</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="ed-publish" class="btn btn-primary" style="width:100%;">نشر الخبر في طبعة اليوم</button>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="panel-title">معاينة الخبر في الجريدة</h2>
+          <p class="hint">كده الخبر هيظهر مرتب ومنسق في الصفحة الأولى:</p>
+          <div id="editor-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3) ركن الألعاب الجماعية -->
+    <section id="view-games" class="view-panel">
+      <div class="games-layout">
+        <!-- الغرفة الحالية أو الدخول -->
+        <div class="room-stage">
+          <!-- شاشة الدخول / الإنشاء -->
+          <div id="stage-entry">
+            <h2 class="panel-title">غرفة اللعب الجماعي</h2>
+            <p class="hint">مضيف واحد يعمل غرفة (أقل عدد 2 لاعبين)، والباقي يدخلوا بالكود أو الـ QR.</p>
+            <div class="field">
+              <label for="player-name">اسمك في اللعب</label>
+              <input id="player-name" class="input" type="text" maxlength="20" placeholder="اكتب اسمك..." />
+            </div>
+            <button type="button" id="btn-create-room" class="btn btn-primary" style="width:100%;margin-bottom:14px;">
+              إنشاء غرفة جديدة (أنت المضيف)
+            </button>
+            <div style="border-top:1px dashed var(--line);padding-top:12px;">
+              <div class="field">
+                <label for="join-code">عندك كود غرفة؟</label>
+                <input id="join-code" class="input" type="text" maxlength="4" placeholder="مثال: A4K9" style="text-transform:uppercase;letter-spacing:3px;text-align:center;" />
+              </div>
+              <button type="button" id="btn-join-room" class="btn btn-ink" style="width:100%;">انضمام للغرفة</button>
+            </div>
+          </div>
+
+          <!-- اللوبي -->
+          <div id="stage-lobby" style="display:none;">
+            <div class="room-header">
+              <span class="room-code-stamp" id="lobby-code">----</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="btn-copy-code" class="btn btn-sm">نسخ الكود</button>
+                <a id="lobby-wa" class="btn btn-sm" target="_blank" rel="noopener">مشاركة واتساب</a>
+                <button type="button" id="btn-leave-room" class="btn btn-sm">خروج</button>
+              </div>
+            </div>
+            <div class="qr-box">
+              <img id="lobby-qr" alt="QR للانضمام للغرفة" />
+              <div>
+                <strong>امسح الكود بالكاميرا للدخول مباشرة</strong>
+                <p class="hint" style="margin:4px 0 0;">لو أنت المضيف: سيب الصفحة مفتوحة طول اللعب.</p>
+              </div>
+            </div>
+            <strong>اللاعبون المتصلون:</strong>
+            <div id="lobby-players" class="players-strip"></div>
+            <p id="lobby-wait-note" class="hint"></p>
+            <button type="button" id="btn-start-game" class="btn btn-primary" style="width:100%;">ابدأ اللعبة</button>
+          </div>
+
+          <!-- اختيار كلمة -->
+          <div id="stage-pick" style="display:none;text-align:center;">
+            <div class="room-header">
+              <strong>اللعبة 1: ارسم وخمّن</strong>
+              <span class="timer-pill js-timer">12 ث</span>
+            </div>
+            <p id="pick-status" style="font-weight:700;"></p>
+            <div id="word-choices" class="word-choices"></div>
+          </div>
+
+          <!-- شاشة الرسم -->
+          <div id="stage-draw" style="display:none;">
+            <div id="draw-workspace" class="draw-workspace">
+              <div class="draw-prompt-bar">
+                <div>
+                  <div id="draw-turn-label" class="hint"></div>
+                  <div id="draw-secret-word" class="secret-word-pill"></div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="timer-pill js-timer">60 ث</span>
+                  <button type="button" id="btn-fullscreen" class="btn btn-sm btn-ink">تكبير شاشة الرسم</button>
+                </div>
+              </div>
+
+              <div id="draw-controls-area">
+                <div class="draw-toolbar">
+                  <div id="draw-colors" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+                  <select id="draw-size" class="select" style="width:auto;padding:4px 8px;">
+                    <option value="3">رفيع</option>
+                    <option value="6" selected>وسط</option>
+                    <option value="12">عريض</option>
+                    <option value="20">سميك</option>
+                  </select>
+                  <button type="button" id="tool-pen" class="btn btn-sm">قلم</button>
+                  <button type="button" id="tool-fill" class="btn btn-sm">تعبئة</button>
+                  <button type="button" id="tool-eraser" class="btn btn-sm">ممحاة</button>
+                  <button type="button" id="tool-pan" class="btn btn-sm">تحريك</button>
+                  <button type="button" id="tool-undo" class="btn btn-sm">تراجع</button>
+                  <button type="button" id="tool-redo" class="btn btn-sm">إعادة</button>
+                  <button type="button" id="tool-clear" class="btn btn-sm">مسح</button>
+                  <button type="button" id="zoom-out" class="btn btn-sm">-</button>
+                  <span id="zoom-label" class="hint">1.0x</span>
+                  <button type="button" id="zoom-in" class="btn btn-sm">+</button>
+                </div>
+              </div>
+
+              <div id="draw-wait-area" style="display:none;text-align:center;padding:8px;" class="hint">
+                الرسام يرسم الآن... استعد للتخمين!
+              </div>
+
+              <div class="canvas-viewport">
+                <div id="canvas-stage" class="canvas-stage">
+                  <canvas id="draw-canvas"></canvas>
+                </div>
+              </div>
+
+              <button type="button" id="btn-finish-draw" class="btn btn-primary" style="width:100%;">
+                خلصت — اعرض الرسمة للكل
+              </button>
+            </div>
+          </div>
+
+          <!-- شاشة التخمين -->
+          <div id="stage-guess" style="display:none;">
+            <div class="room-header">
+              <strong id="guess-drawer-label">رسمة:</strong>
+              <span class="timer-pill js-timer">35 ث</span>
+            </div>
+            <div class="guess-board">
+              <div>
+                <canvas id="guess-canvas" style="width:100%;border:2px solid var(--line-strong);background:#fff;"></canvas>
+                <div id="guess-players" class="players-strip"></div>
+              </div>
+              <div>
+                <p id="guess-note" style="font-weight:700;margin-top:0;"></p>
+                <div id="guess-feed" class="guess-feed"></div>
+                <form id="guess-form" style="display:flex;gap:6px;">
+                  <input id="guess-input" class="input" type="text" placeholder="اكتب الكلمة هنا..." autocomplete="off" />
+                  <button type="submit" class="btn btn-primary">تخمين</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- كشف الكلمة -->
+          <div id="stage-reveal" style="display:none;text-align:center;">
+            <div class="room-header">
+              <strong>انتهى الدور!</strong>
+              <span class="timer-pill js-timer">5 ث</span>
+            </div>
+            <p class="hint">الكلمة السرية كانت:</p>
+            <div id="reveal-word" class="secret-word-pill" style="font-size:2rem;margin-bottom:10px;"></div>
+            <canvas id="reveal-canvas" style="max-width:340px;width:100%;border:2px solid var(--line-strong);background:#fff;"></canvas>
+            <div id="reveal-players" class="players-strip" style="justify-content:center;"></div>
+          </div>
+
+          <!-- ===== مين الجاسوس؟ ===== -->
+          <div id="stage-spy-show" style="display:none;">
+            <div class="room-header">
+              <strong>مين الجاسوس؟ — اعرف كلمتك</strong>
+              <span class="hint">سرية تماماً</span>
+            </div>
+            <p class="hint" id="spy-show-note"></p>
+            <div class="secret-card">
+              <span class="hint">اضغط الزرار عشان تشوف كلمتك</span>
+              <div id="spy-secret-word" class="secret-word-pill masked">•••••</div>
+              <button type="button" id="btn-spy-reveal" class="btn btn-sm">اكشف كلمتي</button>
+            </div>
+            <button type="button" id="btn-spy-ready" class="btn btn-primary" style="width:100%;margin-top:10px;">
+              شفت كلمتي — جاهز
+            </button>
+            <div id="spy-ready-strip" class="players-strip"></div>
+          </div>
+
+          <div id="stage-spy-clues" style="display:none;">
+            <div class="room-header">
+              <strong>اكتب تلميح واحد</strong>
+              <span class="timer-pill js-timer">70 ث</span>
+            </div>
+            <p class="hint" id="spy-clue-note"></p>
+            <form id="spy-clue-form" class="inline-form">
+              <input id="spy-clue-input" class="input" type="text" maxlength="30" placeholder="كلمة واحدة بس..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary">ابعث</button>
+            </form>
+            <div id="spy-clue-strip" class="players-strip"></div>
+          </div>
+
+          <div id="stage-spy-vote" style="display:none;">
+            <div class="room-header">
+              <strong>مين الجاسوس في رأيك؟</strong>
+              <span class="timer-pill js-timer">40 ث</span>
+            </div>
+            <div id="spy-clues-list" class="guess-feed"></div>
+            <div id="spy-vote-buttons" class="players-strip"></div>
+            <p id="spy-vote-note" class="hint"></p>
+          </div>
+
+          <div id="stage-spy-result" style="display:none;">
+            <div class="room-header">
+              <strong>النتيجة!</strong>
+              <span class="timer-pill js-timer">9 ث</span>
+            </div>
+            <div id="spy-result-title" class="result-banner"></div>
+            <div id="spy-result-detail" class="hint"></div>
+            <div id="spy-result-players" class="players-strip"></div>
+          </div>
+
+          <!-- ===== كمل القصة ===== -->
+          <div id="stage-story-write" style="display:none;">
+            <div class="room-header">
+              <strong id="story-turn-label">كمل القصة</strong>
+              <span class="timer-pill js-timer">90 ث</span>
+            </div>
+            <p class="hint">انت شايف آخر سطر بس — كمّل القصة بسطر واحد منطقي أو مجنون!</p>
+            <div class="story-prev" id="story-prev"></div>
+            <div id="story-my-turn">
+              <textarea id="story-input" class="textarea" rows="3" maxlength="180" placeholder="اكتب سطرك هنا..."></textarea>
+              <button type="button" id="btn-story-submit" class="btn btn-primary" style="width:100%;margin-top:8px;">أضف السطر</button>
+            </div>
+            <p id="story-wait-note" class="hint" style="text-align:center;"></p>
+          </div>
+
+          <div id="stage-story-vote" style="display:none;">
+            <div class="room-header">
+              <strong>صوّت لأضحك سطر</strong>
+              <span class="timer-pill js-timer">45 ث</span>
+            </div>
+            <p class="hint">مش مسموح تصوّت لسطرك — صوّت لسطر لاعب تاني.</p>
+            <div id="story-lines-list" class="story-lines"></div>
+          </div>
+
+          <div id="stage-story-result" style="display:none;">
+            <div class="room-header">
+              <strong>القصة الكاملة!</strong>
+              <span class="timer-pill js-timer">12 ث</span>
+            </div>
+            <div id="story-full" class="article-card"></div>
+            <p id="story-winner" class="result-banner"></p>
+          </div>
+
+          <!-- ===== تلميح واحد ===== -->
+          <div id="stage-clue-write" style="display:none;">
+            <div class="room-header">
+              <strong id="clue-turn-label">تلميح واحد</strong>
+              <span class="timer-pill js-timer">60 ث</span>
+            </div>
+            <div id="clue-word-box" class="secret-card">
+              <span class="hint">الكلمة السرية</span>
+              <div id="clue-secret-word" class="secret-word-pill"></div>
+            </div>
+            <form id="clue-form" class="inline-form">
+              <input id="clue-input" class="input" type="text" maxlength="24" placeholder="تلميح من كلمة واحدة..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary">ابعث</button>
+            </form>
+            <p id="clue-wait-note" class="hint"></p>
+            <div id="clue-write-strip" class="players-strip"></div>
+          </div>
+
+          <div id="stage-clue-guess" style="display:none;">
+            <div class="room-header">
+              <strong>خمّن الكلمة من التلميحات</strong>
+              <span class="timer-pill js-timer">45 ث</span>
+            </div>
+            <div id="clue-list" class="guess-feed"></div>
+            <form id="clue-guess-form" class="inline-form">
+              <input id="clue-guess-input" class="input" type="text" maxlength="30" placeholder="الكلمة السرية هي..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary">تخمين</button>
+            </form>
+            <p id="clue-guess-note" class="hint"></p>
+          </div>
+
+          <div id="stage-clue-result" style="display:none;">
+            <div class="room-header">
+              <strong>النتيجة</strong>
+              <span class="timer-pill js-timer">7 ث</span>
+            </div>
+            <div id="clue-result-word" class="secret-word-pill" style="font-size:1.7rem;"></div>
+            <p id="clue-result-note"></p>
+            <div id="clue-result-players" class="players-strip"></div>
+          </div>
+
+          <!-- ===== أسرع إجابة ===== -->
+          <div id="stage-cat-fill" style="display:none;">
+            <div class="room-header">
+              <strong>أسرع إجابة — أتوبيس كومبليت</strong>
+              <span class="timer-pill js-timer">50 ث</span>
+            </div>
+            <div class="letter-stamp">حرف الحلقة: <span id="cat-letter">-</span></div>
+            <p class="hint" id="cat-round-note"></p>
+            <div id="cat-fields" class="cat-grid"></div>
+            <button type="button" id="btn-cat-submit" class="btn btn-primary" style="width:100%;">
+              خلصت — أوقف الساعة!
+            </button>
+            <p id="cat-note" class="hint"></p>
+          </div>
+
+          <div id="stage-cat-score" style="display:none;">
+            <div class="room-header">
+              <strong>النتيجة</strong>
+              <span class="timer-pill js-timer">14 ث</span>
+            </div>
+            <div id="cat-score-table" class="cat-score-wrap"></div>
+          </div>
+
+          <!-- ===== حقيقة وكذبة ===== -->
+          <div id="stage-tt-write" style="display:none;">
+            <div class="room-header">
+              <strong>حقيقة وكذبة</strong>
+              <span class="timer-pill js-timer">100 ث</span>
+            </div>
+            <p class="hint">اكتب جملتين صح عنك وجملة واحدة كذبة — والباقي يحاولوا يكشفوا الكذبة!</p>
+            <div class="tt-inputs">
+              <label class="tt-row"><span>1</span><input id="tt-s1" class="input" maxlength="90" type="text" placeholder="جملة..." autocomplete="off" /></label>
+              <label class="tt-row"><span>2</span><input id="tt-s2" class="input" maxlength="90" type="text" placeholder="جملة..." autocomplete="off" /></label>
+              <label class="tt-row"><span>3</span><input id="tt-s3" class="input" maxlength="90" type="text" placeholder="جملة..." autocomplete="off" /></label>
+            </div>
+            <div class="tt-lie-pick">
+              <span class="hint">الكذبة هي الجملة رقم:</span>
+              <div class="tt-lie-buttons">
+                <button type="button" class="btn btn-sm tt-lie" data-lie="0">1</button>
+                <button type="button" class="btn btn-sm tt-lie" data-lie="1">2</button>
+                <button type="button" class="btn btn-sm tt-lie" data-lie="2">3</button>
+              </div>
+            </div>
+            <button type="button" id="btn-tt-submit" class="btn btn-primary" style="width:100%;margin-top:8px;">سلّم جملّي</button>
+            <p id="tt-write-note" class="hint"></p>
+          </div>
+
+          <div id="stage-tt-vote" style="display:none;">
+            <div class="room-header">
+              <strong>فين الكذبة؟</strong>
+              <span class="timer-pill js-timer">100 ث</span>
+            </div>
+            <p class="hint">لكل لاعب: اختار الجملة اللي تفتكرها كذبة. جملّك مش بتظهرلك.</p>
+            <div id="tt-vote-list" class="tt-vote-list"></div>
+          </div>
+
+          <div id="stage-tt-result" style="display:none;">
+            <div class="room-header">
+              <strong>النتيجة!</strong>
+              <span class="timer-pill js-timer">13 ث</span>
+            </div>
+            <div id="tt-result-list" class="tt-vote-list"></div>
+          </div>
+
+          <!-- ===== الصحفي الساخر ===== -->
+          <div id="stage-hl-write" style="display:none;">
+            <div class="room-header">
+              <strong>الصحفي الساخر</strong>
+              <span class="timer-pill js-timer">80 ث</span>
+            </div>
+            <div class="headline-prompt" id="hl-prompt"></div>
+            <p class="hint">اكتب مانشيت صحفي مضحك يكمل الخبر ده.</p>
+            <input id="hl-input" class="input" type="text" maxlength="110" placeholder="العنوان اللي هيجنن القراء..." autocomplete="off" style="width:100%;" />
+            <button type="button" id="btn-hl-submit" class="btn btn-primary" style="width:100%;margin-top:8px;">انشر العنوان</button>
+            <p id="hl-write-note" class="hint"></p>
+          </div>
+
+          <div id="stage-hl-vote" style="display:none;">
+            <div class="room-header">
+              <strong>صوّت لأضحك مانشيت</strong>
+              <span class="timer-pill js-timer">50 ث</span>
+            </div>
+            <div id="hl-vote-list" class="headline-list"></div>
+          </div>
+
+          <div id="stage-hl-result" style="display:none;">
+            <div class="room-header">
+              <strong>أضحك مانشيت!</strong>
+              <span class="timer-pill js-timer">12 ث</span>
+            </div>
+            <div id="hl-result-box"></div>
+          </div>
+
+          <!-- ===== احكي بالإيموجي ===== -->
+          <div id="stage-emoji-write" style="display:none;">
+            <div class="room-header">
+              <strong>احكي بالإيموجي — اكتب إيموجيك</strong>
+              <span class="timer-pill js-timer">80 ث</span>
+            </div>
+            <div class="secret-card">
+              <span class="hint">الفيلم / المثل بتاعك</span>
+              <div id="emoji-my-word" class="secret-word-pill"></div>
+            </div>
+            <p class="hint">اكتب إيموجي بس (5 كحد أقصى) توصف بيهم الفيلم للباقي — من غير حروف!</p>
+            <input id="emoji-input" class="input" type="text" maxlength="30" placeholder="😀😀😀" autocomplete="off" style="width:100%;font-size:1.4rem;text-align:center;" />
+            <button type="button" id="btn-emoji-submit" class="btn btn-primary" style="width:100%;margin-top:8px;">ابعث الإيموجي</button>
+            <p id="emoji-write-note" class="hint"></p>
+          </div>
+
+          <div id="stage-emoji-guess" style="display:none;">
+            <div class="room-header">
+              <strong>خمّن الفيلم من الإيموجي</strong>
+              <span class="timer-pill js-timer">30 ث</span>
+            </div>
+            <div class="emoji-card">
+              <div id="emoji-show" class="emoji-big"></div>
+              <div id="emoji-author" class="hint"></div>
+            </div>
+            <form id="emoji-guess-form" class="inline-form">
+              <input id="emoji-guess-input" class="input" type="text" maxlength="40" placeholder="الفيلم هو..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary">خمّن</button>
+            </form>
+            <p id="emoji-guess-note" class="hint"></p>
+          </div>
+
+          <div id="stage-emoji-result" style="display:none;">
+            <div class="room-header">
+              <strong>النتيجة</strong>
+              <span class="timer-pill js-timer">12 ث</span>
+            </div>
+            <div id="emoji-log" class="emoji-log"></div>
+          </div>
+
+          <!-- ===== الرسم التتابعي ===== -->
+          <div id="stage-chain-draw" style="display:none;">
+            <div class="room-header">
+              <strong id="chain-label">الرسم التتابعي</strong>
+              <span class="timer-pill js-timer">50 ث</span>
+            </div>
+            <div class="chain-prompt" id="chain-prompt"></div>
+            <div class="draw-workspace" id="chain-workspace">
+              <div class="canvas-viewport">
+                <div class="canvas-stage" id="chain-canvas-stage">
+                  <canvas id="chain-canvas"></canvas>
+                </div>
+              </div>
+              <div class="draw-controls" id="chain-controls">
+                <div class="draw-tools-row">
+                  <span class="hint" id="chain-turn-note"></span>
+                  <button type="button" id="btn-chain-finish" class="btn btn-sm btn-primary">خلصت — سلّم</button>
+                </div>
+                <div class="draw-tools-row">
+                  <div id="chain-colors" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+                </div>
+                <div class="draw-tools-row">
+                  <button type="button" id="chain-undo" class="btn btn-sm">↶ تراجع</button>
+                  <button type="button" id="chain-clear" class="btn btn-sm">مسح الكل</button>
+                </div>
+              </div>
+            </div>
+            <p id="chain-wait-note" class="hint" style="text-align:center;"></p>
+          </div>
+
+          <div id="stage-chain-result" style="display:none;">
+            <div class="room-header">
+              <strong>الرسم التتابعي — النتيجة</strong>
+              <span class="timer-pill js-timer">12 ث</span>
+            </div>
+            <div id="chain-result-wrap" class="chain-result-wrap"></div>
+          </div>
+
+          <!-- ===== مين يعرف أكتر؟ ===== -->
+          <div id="stage-auction-bid" style="display:none;">
+            <div class="room-header">
+              <strong>مين يعرف أكتر؟ — المزاد</strong>
+              <span class="timer-pill js-timer">45 ث</span>
+            </div>
+            <div class="auction-question" id="auction-question"></div>
+            <p class="hint">زايد على عدد الإجابات اللي تقدر تكتبها. مين يزايد أعلى — هو اللي بيتحدى!</p>
+            <div class="auction-bid-row">
+              <input id="auction-bid-input" class="input" type="number" min="1" max="20" placeholder="عدد الإجابات" />
+              <button type="button" id="btn-auction-bid" class="btn btn-primary">زايد</button>
+            </div>
+            <p id="auction-bid-note" class="hint"></p>
+          </div>
+
+          <div id="stage-auction-answer" style="display:none;">
+            <div class="room-header">
+              <strong id="auction-answer-title">نفّذ التحدي!</strong>
+              <span class="timer-pill js-timer">30 ث</span>
+            </div>
+            <div class="auction-question" id="auction-question-2"></div>
+            <p id="auction-answer-note" class="hint"></p>
+            <div id="auction-answer-area">
+              <textarea id="auction-answer-input" class="textarea" rows="4" placeholder="اكتب إجاباتك مفصولة بفاصلة..." maxlength="400"></textarea>
+              <button type="button" id="btn-auction-answer" class="btn btn-primary" style="width:100%;margin-top:8px;">تم — سلّم الإجابات</button>
+            </div>
+          </div>
+
+          <div id="stage-auction-result" style="display:none;">
+            <div class="room-header">
+              <strong>النتيجة</strong>
+              <span class="timer-pill js-timer">12 ث</span>
+            </div>
+            <div id="auction-result-box"></div>
+          </div>
+
+          <!-- النتائج النهائية -->
+          <div id="stage-results" style="display:none;">
+            <h2 class="panel-title">لوحة الشرف — نهاية الجولة</h2>
+            <div id="results-list" class="guess-feed" style="max-height:none;"></div>
+            <button type="button" id="btn-new-game" class="btn btn-primary" style="width:100%;">العودة للوبي / جولة جديدة</button>
+          </div>
+        </div>
+
+        <!-- كتالوج الـ 10 ألعاب -->
+        <div>
+          <h2 class="panel-title" style="margin-top:0;">مكتبة الألعاب الجماعية (10 ألعاب)</h2>
+          <p class="hint">كل الـ 10 ألعاب شغالة بالكامل — اختار أي واحدة وابدأ فوراً مع أصحابك.</p>
+          <div id="games-catalog" class="games-catalog"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/news.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

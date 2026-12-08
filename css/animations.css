@@ -1,0 +1,591 @@
+﻿/* ===== إضافات المرحلة 2: أشكال الألعاب + أنيميشن وسط ===== */
+
+/* --- حركة دخول المقالات (stagger خفيف) --- */
+.article-card {
+  animation: cardIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --- عنوان الجريدة يدخل بحركة حبر هادئة --- */
+.masthead-title {
+  animation: inkDrop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes inkDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* --- انتقال الشاشات داخل الغرفة --- */
+.room-stage > div[style*="block"],
+.room-stage > div.stage-in {
+  animation: stageIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- ختم "نُشرت" عند نشر خبر --- */
+.seal-pop {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 12000;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(0.6);
+  border: 4px double var(--accent);
+  color: var(--accent);
+  background: rgba(245, 235, 217, 0.95);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  padding: 10px 26px;
+  pointer-events: none;
+  opacity: 0;
+  animation: sealStamp 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sealStamp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-14deg) scale(1.6);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-8deg) scale(0.98);
+  }
+  34% {
+    transform: translate(-50%, -50%) rotate(-8deg) scale(1.03);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+  }
+}
+
+/* --- زيادة النقاط (bump) --- */
+.player-chip.bump {
+  animation: scoreBump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes scoreBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); border-color: var(--ok); }
+  100% { transform: scale(1); }
+}
+
+/* --- المؤقت في آخر 5 ثواني --- */
+.timer-pill.urgent {
+  background: var(--accent);
+  animation: timerPulse 1s ease-in-out infinite;
+}
+
+@keyframes timerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* --- نماذج سطر واحد --- */
+.inline-form {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin: 10px 0;
+}
+
+.inline-form .input {
+  flex: 1;
+}
+
+/* --- بطاقة الكلمة السرية --- */
+.secret-card {
+  background: #fffaf0;
+  border: 2px dashed var(--line-strong);
+  padding: 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.secret-word-pill.masked {
+  color: var(--ink-muted);
+  letter-spacing: 4px;
+}
+
+/* --- كمل القصة --- */
+.story-prev {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.6;
+  background: #fffaf0;
+  border-inline-start: 4px solid var(--gold);
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+
+.story-prev::before {
+  content: "آخر سطر: ";
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.story-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.story-line {
+  text-align: start;
+  background: #fffaf0;
+  border: 1.5px solid var(--line-strong);
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.story-line:hover:not(:disabled) {
+  background: var(--surface-alt);
+  transform: translateX(-2px);
+}
+
+.story-line:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.story-line.voted {
+  border-color: var(--accent);
+  background: #f7e6d6;
+}
+
+.story-line .line-author {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+/* --- أسرع إجابة --- */
+.letter-stamp {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  text-align: center;
+  background: var(--surface-alt);
+  border: 2px solid var(--line-strong);
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.letter-stamp span {
+  font-size: 1.9rem;
+  color: var(--accent);
+  padding: 0 8px;
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.cat-field label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.cat-score-wrap {
+  overflow-x: auto;
+}
+
+.cat-score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  min-width: 460px;
+}
+
+.cat-score-table th,
+.cat-score-table td {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: start;
+}
+
+.cat-score-table th {
+  background: var(--surface-alt);
+}
+
+.cat-score-table td.dup {
+  color: var(--ink-muted);
+}
+
+.cat-score-table td.win {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+/* --- لافتة النتيجة --- */
+.result-banner {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  text-align: center;
+  padding: 12px;
+  border: 2px solid var(--line-strong);
+  background: #fbf3e4;
+  margin: 10px 0;
+  animation: settleBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes settleBounce {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .cat-grid {
+    grid-template-columns: 1fr;
+  }
+  .inline-form {
+    flex-wrap: wrap;
+  }
+  .inline-form .btn {
+    width: 100%;
+  }
+}
+
+/* ======================= المرحلة 3 ======================= */
+
+/* --- حقيقة وكذبة --- */
+.tt-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.tt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tt-row > span {
+  flex: 0 0 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--surface-alt);
+}
+
+.tt-row .input {
+  flex: 1;
+}
+
+.tt-lie-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--surface-alt);
+  border: 1.5px dashed var(--line-strong);
+  padding: 8px 12px;
+}
+
+.tt-lie-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.tt-lie.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.tt-vote-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tt-player-block {
+  border: 1.5px solid var(--line-strong);
+  background: #fffaf0;
+  padding: 10px;
+  animation: cardIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tt-player-name {
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.tt-stmt {
+  display: block;
+  width: 100%;
+  text-align: start;
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  margin-bottom: 5px;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.tt-stmt:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+.tt-stmt.picked {
+  border-color: var(--accent);
+  background: #f7e6d6;
+}
+
+.tt-stmt.lie {
+  border-color: var(--accent);
+  background: #f7e6d6;
+  font-weight: 700;
+}
+
+.tt-stmt.truth::after {
+  content: " حقيقة";
+  font-size: 0.72rem;
+  color: var(--ok);
+}
+
+.tt-stmt.was-lie::after {
+  content: " ← الكذبة";
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+/* --- الصحفي الساخر --- */
+.headline-prompt {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.55;
+  background: #fffaf0;
+  border-inline-start: 4px solid var(--accent);
+  padding: 10px 14px;
+  margin: 10px 0 12px;
+}
+
+.headline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.headline-item {
+  text-align: start;
+  background: #fffaf0;
+  border: 1.5px solid var(--line-strong);
+  padding: 12px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.headline-item:hover:not(:disabled) {
+  background: var(--surface-alt);
+  transform: translateX(-2px);
+}
+
+.headline-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.headline-item .headline-author {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+
+.headline-item.voted,
+.headline-item.winner {
+  border-color: var(--accent);
+  background: #f7e6d6;
+}
+
+.headline-item.winner {
+  animation: settleBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --- احكي بالإيموجي --- */
+.emoji-card {
+  text-align: center;
+  border: 2px dashed var(--line-strong);
+  background: #fffaf0;
+  padding: 16px 12px;
+  margin: 10px 0;
+}
+
+.emoji-big {
+  font-size: 2.6rem;
+  line-height: 1.4;
+  letter-spacing: 2px;
+  word-break: break-word;
+}
+
+.emoji-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.emoji-log-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: #fffaf0;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.emoji-log-item .emoji-seq {
+  font-size: 1.5rem;
+}
+
+.emoji-log-item .emoji-meta {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* --- الرسم التتابعي --- */
+.chain-prompt {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  text-align: center;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--line-strong);
+  padding: 8px;
+  margin: 8px 0;
+}
+
+.chain-result-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.chain-shot {
+  border: 1.5px solid var(--line-strong);
+  background: #fffaf0;
+  padding: 8px;
+  text-align: center;
+}
+
+.chain-shot canvas {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.chain-shot .chain-shot-label {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* --- مين يعرف أكتر؟ --- */
+.auction-question {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.55;
+  background: #fffaf0;
+  border-inline-start: 4px solid var(--gold);
+  padding: 10px 14px;
+  margin: 8px 0 12px;
+}
+
+.auction-bid-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.auction-bid-row .input {
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .tt-lie-pick {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .auction-bid-row {
+    flex-direction: column;
+  }
+}
+
+/* الحركة خفيفة ومقصودة؛ نحترم تقليل الحركة بتقصير المدة فقط */
+@media (prefers-reduced-motion: reduce) {
+  .article-card,
+  .masthead-title,
+  .result-banner,
+  .player-chip.bump,
+  .seal-pop {
+    animation-duration: 0.18s !important;
+  }
+  .timer-pill.urgent {
+    animation: none !important;
+  }
+}
